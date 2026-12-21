@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>MusicToVideo Workflow Tool — BPM &amp; Lyric Tag Builder + Credit Estimator</title>
+  <meta name="description" content="Interactive BPM timing calculator, [verse]/[chorus]/[bridge] lyric structure builder, and one-time credit pack estimator ($4.90 / $9.90 / $29.90) for musictovideo.im.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://tengbot.github.io/musictovideo-workflow-guide/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MusicToVideo Workflow Tool — BPM, Lyric Tags &amp; Credit Estimator">
+  <meta property="og:description" content="Format stereo AI song prompts with [verse], [chorus], and [bridge] markers, calculate BPM bar timings, and size one-time credit packs from $4.90 (45 cr).">
+  <meta property="og:url" content="https://tengbot.github.io/musictovideo-workflow-guide/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="MusicToVideo Workflow Tool — BPM &amp; Lyric Tag Builder">
+  <meta name="twitter:description" content="Client-side BPM timing calculator, lyric marker formatter, and one-time pack estimator for musictovideo.im.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "MusicToVideo BPM & Credit Pack Planner",
+        "url": "https://tengbot.github.io/musictovideo-workflow-guide/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free client-side BPM calculator, [verse]/[chorus]/[bridge] lyric structure formatter, and one-time credit estimator for musictovideo.im.",
+        "license": "https://opensource.org/licenses/MIT",
+        "sameAs": [
+          "https://github.com/tengbot/musictovideo-workflow-guide",
+          "https://musictovideo.im/ai-song-generator"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How many credits does an AI song cost on musictovideo.im?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Fast 30s stereo tracks cost 4 credits, Full 60s stereo tracks cost 6 credits, and 48 kHz Flagship Vocal Studio tracks cost 6 credits. Browser FFT visualizers and MP3-to-video exports cost 0 credits."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What are the verified one-time credit packs on musictovideo.im?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "One-time non-expiring packs support guest checkout with no monthly subscription: Starter $4.90 (45 cr), Try $9.90 (100 cr), Creator $29.90 (500 cr), and Pro $99.00 (2,000 cr)."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-light: oklch(98.5% 0.006 165);
+      --bg-dark: oklch(14.5% 0.015 170);
+      --surface-light: oklch(100% 0 0);
+      --surface-dark: oklch(19% 0.018 170);
+      --surface-muted-light: oklch(95% 0.01 165);
+      --surface-muted-dark: oklch(23% 0.02 170);
+      --text-light: oklch(20% 0.02 170);
+      --text-dark: oklch(93% 0.012 165);
+      --muted-light: oklch(43% 0.02 170);
+      --muted-dark: oklch(72% 0.015 165);
+      --border-light: oklch(87% 0.014 165);
+      --border-dark: oklch(30% 0.022 170);
+      --accent-light: oklch(44% 0.14 170);
+      --accent-dark: oklch(76% 0.13 168);
+      --accent-ink-light: oklch(99% 0 0);
+      --accent-ink-dark: oklch(13% 0.02 170);
+      --warn-light: oklch(48% 0.15 45);
+      --warn-dark: oklch(78% 0.13 65);
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-muted: var(--surface-muted-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --border: var(--border-light);
+      --accent: var(--accent-light);
+      --accent-ink: var(--accent-ink-light);
+      --warn: var(--warn-light);
+
+      color-scheme: light dark;
+      accent-color: var(--accent);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-muted: var(--surface-muted-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --border: var(--border-dark);
+        --accent: var(--accent-dark);
+        --accent-ink: var(--accent-ink-dark);
+        --warn: var(--warn-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-muted: light-dark(var(--surface-muted-light), var(--surface-muted-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+        --warn: light-dark(var(--warn-light), var(--warn-dark));
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 1rem; }
+    .skip-link { position: absolute; inset-inline-start: -9999px; padding: 0.5rem 1rem; background: var(--accent); color: var(--accent-ink); font-weight: 600; z-index: 100; }
+    .skip-link:focus { inset-inline-start: 0; inset-block-start: 0; }
+    .wrap { max-inline-size: 64rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+
+    header.site-header { border-block-end: 1px solid var(--border); background: var(--surface); }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; padding-block: 0.9rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 0.95rem; color: var(--text); text-decoration: none; }
+    .brand-dot { inline-size: 0.7rem; block-size: 0.7rem; border-radius: 50%; background: var(--accent); }
+    nav.top-nav { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.875rem; }
+    nav.top-nav a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    nav.top-nav a:hover { color: var(--accent); text-decoration: underline; }
+
+    main { padding-block: 2.25rem 3.5rem; }
+    .hero { padding-block-end: 2rem; border-block-end: 1px solid var(--border); margin-block-end: 2.25rem; }
+    .eyebrow { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; font-weight: 600; margin: 0 0 0.6rem; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.45rem); line-height: 1.15; letter-spacing: -0.025em; margin: 0 0 0.85rem; max-inline-size: 28ch; }
+    .lead { font-size: 1.04rem; color: var(--muted); max-inline-size: 62ch; margin: 0 0 1.25rem; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.58rem 1rem; border-radius: 0.45rem; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-size: 0.89rem; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn.primary:hover { opacity: 0.92; color: var(--accent-ink); }
+    .btn.sm { padding: 0.35rem 0.65rem; font-size: 0.8rem; }
+
+    .facts-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr)); gap: 0.75rem; margin-block-start: 1.5rem; }
+    .fact { background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.75rem 0.9rem; }
+    .fact-label { font-size: 0.75rem; color: var(--muted); display: block; margin-block-end: 0.2rem; }
+    .fact-value { font-size: 0.94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+    section { margin-block-end: 2.75rem; }
+    h2 { font-size: 1.35rem; letter-spacing: -0.02em; margin: 0 0 0.4rem; }
+    .section-desc { color: var(--muted); margin: 0 0 1.1rem; max-inline-size: 64ch; font-size: 0.95rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 0.6rem; padding: clamp(1rem, 2.5vw, 1.4rem); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-block-end: 1rem; }
+    label.field { display: grid; gap: 0.3rem; font-size: 0.84rem; font-weight: 600; color: var(--muted); }
+    select, input[type="number"], textarea {
+      font: inherit; font-size: 0.92rem; padding: 0.5rem 0.65rem;
+      border: 1px solid var(--border); border-radius: 0.4rem; background: var(--bg); color: var(--text);
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; line-height: 1.5; resize: vertical; }
+    input[type="range"] { inline-size: 100%; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-block: 0.4rem 0.65rem; }
+    .char-count { font-size: 0.78rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+    .char-count.over { color: var(--warn); font-weight: 700; }
+
+    .bpm-metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.65rem;
+      margin-block: 0.85rem 1.1rem; padding: 0.85rem; background: var(--surface-muted);
+      border: 1px solid var(--border); border-radius: 0.45rem; font-variant-numeric: tabular-nums;
+    }
+    .kpi-label { font-size: 0.75rem; color: var(--muted); display: block; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; }
+    .kpi-val.accent { color: var(--accent); }
+
+    .pack-pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.65rem; margin-block-start: 1rem; }
+    .pack-pill { border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.65rem 0.8rem; background: var(--bg); font-variant-numeric: tabular-nums; }
+    .pack-pill.recommended { border-color: var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent); }
+    .pack-pill strong { display: block; font-size: 0.94rem; }
+    .pack-pill span { font-size: 0.8rem; color: var(--muted); }
+
+    .table-wrapper { overflow: auto; max-inline-size: 100%; container-type: inline-size; border: 1px solid var(--border); border-radius: 0.55rem; background: var(--surface); }
+    table { inline-size: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.89rem; }
+    caption { text-align: start; padding: 0.75rem 0.9rem; font-weight: 700; font-size: 0.9rem; border-block-end: 1px solid var(--border); background: var(--surface-muted); }
+    thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface-muted); }
+    th, td { padding: 0.65rem 0.9rem; text-align: start; border-block-end: 1px solid var(--border); vertical-align: top; font-variant-numeric: tabular-nums; }
+    tbody th { position: sticky; inset-inline-start: 0; background: var(--surface); font-weight: 600; white-space: nowrap; }
+    tbody tr:last-child th, tbody tr:last-child td { border-block-end: 0; }
+    @container (width < 600px) {
+      table, thead, tbody, tr, th, td { display: block; }
+      thead { display: none; }
+      tr { margin: 0.65rem; border: 1px solid var(--border); border-radius: 0.45rem; overflow: hidden; }
+      tbody th { position: static; background: var(--surface-muted); border-block-end: 1px solid var(--border); white-space: normal; }
+      tbody td { padding: 0.5rem 0.8rem; border-block-end: 1px solid var(--border); }
+      tbody td:last-child { border-block-end: 0; }
+      table.audio-table { --l2: "Output / Framing"; --l3: "Credits"; --l4: "Best For"; }
+      td:nth-child(2)::before { content: var(--l2) ": "; font-weight: 600; color: var(--muted); }
+      td:nth-child(3)::before { content: var(--l3) ": "; font-weight: 600; color: var(--muted); }
+      td:nth-child(4)::before { content: var(--l4) ": "; font-weight: 600; color: var(--muted); }
+    }
+
+    .links-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; }
+    .link-card { display: block; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.9rem 1rem; }
+    .link-card:hover { border-color: var(--accent); }
+    .link-card strong { display: block; color: var(--accent); margin-block-end: 0.2rem; font-size: 0.95rem; }
+    .link-card span { font-size: 0.84rem; color: var(--muted); display: block; }
+
+    details.faq { background: var(--surface); border: 1px solid var(--border); border-radius: 0.45rem; padding: 0.75rem 1rem; margin-block-end: 0.6rem; }
+    details.faq summary { font-weight: 600; cursor: pointer; }
+    details.faq p { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.92rem; }
+    .status-msg { font-size: 0.82rem; color: var(--accent); font-weight: 600; }
+    footer { border-block-start: 1px solid var(--border); padding-block: 1.5rem 2.25rem; font-size: 0.85rem; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="https://tengbot.github.io/musictovideo-workflow-guide/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        musictovideo-workflow-guide
+      </a>
+      <nav class="top-nav" aria-label="Page sections">
+        <a href="#bpm-builder">BPM &amp; Lyrics</a>
+        <a href="#credit-calc">Credit Estimator</a>
+        <a href="#spec-matrix">Workflow Specs</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/tengbot/musictovideo-workflow-guide">GitHub (MIT)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">MIT Workflow Guide · 44.1 / 48 kHz Stereo · Verified 2026-12-21</p>
+      <h1 id="hero-title">BPM, Lyric Structure Tag Builder &amp; Song Credit Estimator</h1>
+      <p class="lead">
+        Plan tempo-locked stereo tracks with <code class="inline">[verse]</code>, <code class="inline">[chorus]</code>, and <code class="inline">[bridge]</code> markers before generating in the <a href="https://musictovideo.im/ai-song-generator">MusicToVideo AI Song Generator</a>. Pair with zero-credit browser <a href="https://musictovideo.im/music-visualizer">FFT visualizers</a> and <a href="https://musictovideo.im/mp3-to-video">MP3-to-video export</a> on one-time packs starting at <strong>$4.90 (45 cr)</strong>.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://musictovideo.im/ai-song-generator">Open AI Song Generator</a>
+        <a class="btn" href="https://musictovideo.im/mp3-to-video">MP3 to Video Studio</a>
+        <a class="btn" href="https://musictovideo.im/music-visualizer">FFT Visualizer (0 cr)</a>
+      </div>
+      <div class="facts-strip">
+        <div class="fact"><span class="fact-label">Fast 30s / Full 60s</span><span class="fact-value">4 cr / 6 cr</span></div>
+        <div class="fact"><span class="fact-label">Visualizer &amp; MP3 Export</span><span class="fact-value">0 cr (no login)</span></div>
+        <div class="fact"><span class="fact-label">Starter One-Time Pack</span><span class="fact-value">$4.90 (45 credits)</span></div>
+        <div class="fact"><span class="fact-label">Loudness Target</span><span class="fact-value">-14 LUFS · -1.0 dBTP</span></div>
+      </div>
+    </section>
+
+    <section id="bpm-builder" aria-labelledby="bpm-heading">
+      <h2 id="bpm-heading">1. BPM Timing &amp; Lyric Structure Tag Builder</h2>
+      <p class="section-desc">
+        Pick a genre preset, tune BPM (<code class="inline">60–200</code>), and insert section tags within the exact studio character limits (<code class="inline">350</code> style chars, <code class="inline">1,200</code> lyric chars).
+      </p>
+      <div class="card">
+        <div class="grid-2">
+          <label class="field" for="preset-select">
+            Genre Preset
+            <select id="preset-select">
+              <option value="synthwave">Neon Synthwave (118 BPM)</option>
+              <option value="dreampop">Indie Dream Pop (104 BPM)</option>
+              <option value="lofi">Lo-Fi R&amp;B Soul (82 BPM)</option>
+              <option value="folk">Acoustic Indie Folk (96 BPM)</option>
+              <option value="edm">Festival EDM (128 BPM)</option>
+              <option value="altrock">Modern Alt Rock (140 BPM)</option>
+            </select>
+          </label>
+          <label class="field" for="mode-select">
+            Audio Mode
+            <select id="mode-select">
+              <option value="vocals">Vocals + Music</option>
+              <option value="instrumental">Instrumental Only</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field" for="bpm-slider">
+          Target Tempo: <strong id="bpm-readout" style="color:var(--accent);font-variant-numeric:tabular-nums;">118 BPM</strong>
+          <input id="bpm-slider" type="range" min="60" max="200" step="1" value="118">
+        </label>
+
+        <div class="bpm-metrics" aria-live="polite">
+          <div><span class="kpi-label">1 Beat (Quarter Note)</span><span class="kpi-val" id="m-beat">508 ms</span></div>
+          <div><span class="kpi-label">1 Bar (4/4)</span><span class="kpi-val" id="m-bar">2.03 s</span></div>
+          <div><span class="kpi-label">Bars in 30s (Fast)</span><span class="kpi-val accent" id="m-b30">14.8 bars</span></div>
+          <div><span class="kpi-label">Bars in 60s (Full)</span><span class="kpi-val accent" id="m-b60">29.5 bars</span></div>
+        </div>
+
+        <label class="field" for="style-input">
+          Style / Genre / Instruments Prompt
+          <textarea id="style-input" rows="2">Analog neon synthwave, warm Juno pads, crisp gated snare, driving bassline, nocturnal highway vibe, wide stereo mix</textarea>
+        </label>
+        <div class="tag-row">
+          <span class="char-count" id="style-count">114 / 350 chars</span>
+        </div>
+
+        <label class="field" for="lyrics-input">
+          Structured Lyrics (<code>[verse]</code> / <code>[chorus]</code> / <code>[bridge]</code>)
+          <textarea id="lyrics-input" rows="8">[verse]
+City glow across the glass
+Counting every overpass
+Midnight radio hums low
+Waiting for the green light glow
+
+[chorus]
+Hold the horizon, drive till dawn
+Every static wave is gone
+Stereo hearts at half past two
+Pulling the sky from black to blue
+
+[bridge]
+Slow it down and catch the beat
+Neon puddles at our feet</textarea>
+        </label>
+        <div class="tag-row">
+          <button type="button" class="btn sm" data-tag="[verse]">+ [verse]</button>
+          <button type="button" class="btn sm" data-tag="[chorus]">+ [chorus]</button>
+          <button type="button" class="btn sm" data-tag="[bridge]">+ [bridge]</button>
+          <button type="button" class="btn sm" data-tag="[intro]">+ [intro]</button>
+          <button type="button" class="btn sm" data-tag="[outro]">+ [outro]</button>
+          <span class="char-count" id="lyrics-count">0 / 1,200 chars</span>
+        </div>
+
+        <div class="cta-row" style="align-items:center;">
+          <button type="button" class="btn primary sm" id="copy-bundle">Copy Formatted Song Spec</button>
+          <span class="status-msg" id="copy-status" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <section id="credit-calc" aria-labelledby="calc-heading">
+      <h2 id="calc-heading">2. One-Time Credit Pack Estimator</h2>
+      <p class="section-desc">
+        All paid packs are one-time purchases with guest checkout and never expire: <strong>$4.90</strong> (45 cr), <strong>$9.90</strong> (100 cr), <strong>$29.90</strong> (500 cr), and <strong>$99.00</strong> (2,000 cr). No monthly subscription required.
+      </p>
+      <div class="card">
+        <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));">
+          <label class="field" for="c-fast30">Fast 30s Songs (4 cr)<input id="c-fast30" type="number" min="0" max="500" value="4"></label>
+          <label class="field" for="c-full60">Full 60s / 48 kHz Vocal (6 cr)<input id="c-full60" type="number" min="0" max="500" value="3"></label>
+          <label class="field" for="c-fastmv">Fast AI MVs (20 cr)<input id="c-fastmv" type="number" min="0" max="100" value="0"></label>
+          <label class="field" for="c-cinemamv">1080p Cinema MVs (45 cr)<input id="c-cinemamv" type="number" min="0" max="100" value="0"></label>
+        </div>
+
+        <div class="bpm-metrics" aria-live="polite">
+          <div><span class="kpi-label">Total Credits Needed</span><span class="kpi-val" id="out-total">34 cr</span></div>
+          <div><span class="kpi-label">Recommended Pack</span><span class="kpi-val accent" id="out-pack">Starter $4.90 (45 cr)</span></div>
+          <div><span class="kpi-label">Credits Left Over</span><span class="kpi-val" id="out-left">11 cr</span></div>
+          <div><span class="kpi-label">Approx. Cost / Run</span><span class="kpi-val" id="out-eff">$0.70 avg</span></div>
+        </div>
+
+        <div class="pack-pills" id="pack-pills">
+          <div class="pack-pill" data-pack="starter"><strong>Starter · $4.90 once</strong><span>45 cr · 11× 30s or 7× 60s</span></div>
+          <div class="pack-pill" data-pack="try"><strong>Try · $9.90 once</strong><span>100 cr · 25× 30s or 16× 60s</span></div>
+          <div class="pack-pill" data-pack="creator"><strong>Creator · $29.90 once</strong><span>500 cr · 125× 30s or 83× 60s</span></div>
+          <div class="pack-pill" data-pack="pro"><strong>Pro · $99.00 once</strong><span>2,000 cr · 500× 30s or 333× 60s</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="spec-matrix" aria-labelledby="spec-heading">
+      <h2 id="spec-heading">3. Audio-to-Video Workflow Matrix</h2>
+      <p class="section-desc">
+        Normalize stereo exports to <strong>-14 LUFS</strong> integrated loudness (<strong>-1.0 dBTP</strong> peak) before visual rendering so FFT beat bars respond cleanly on phone speakers and desktop monitors.
+      </p>
+      <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="audio-cap">
+        <table class="audio-table">
+          <caption id="audio-cap">musictovideo.im workflow modes &amp; credit costs</caption>
+          <thead>
+            <tr>
+              <th>Workflow</th>
+              <th>Output / Framing</th>
+              <th>Credits</th>
+              <th>Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Browser FFT Visualizer</th>
+              <td><code>16:9</code> / <code>9:16</code> live rings &amp; EQ bars</td>
+              <td><code>0 cr</code> (no login)</td>
+              <td>Beat tapes, lyric drops, fast Reels</td>
+            </tr>
+            <tr>
+              <th scope="row">MP3 + Cover Art Video</th>
+              <td><code>MP3/WAV/M4A/OGG/FLAC</code> → video</td>
+              <td><code>0 cr</code> (no login)</td>
+              <td>YouTube uploads &amp; Shorts teasers</td>
+            </tr>
+            <tr>
+              <th scope="row">Fast 30s AI Song</th>
+              <td><code>44.1 / 48 kHz</code> stereo MP3</td>
+              <td><code>4 cr</code></td>
+              <td>Hooks, jingles, short-form loops</td>
+            </tr>
+            <tr>
+              <th scope="row">Full 60s / Flagship Vocal</th>
+              <td><code>48 kHz</code> stereo MP3</td>
+              <td><code>6 cr</code></td>
+              <td>Structured verse + chorus demos</td>
+            </tr>
+            <tr>
+              <th scope="row">Fast AI MV</th>
+              <td>Beat-synced motion scenes</td>
+              <td><code>20 cr</code></td>
+              <td>Quick social music clip launches</td>
+            </tr>
+            <tr>
+              <th scope="row">1080p Cinema MV</th>
+              <td><code>16:9</code> / <code>9:16</code> artist photo lock</td>
+              <td><code>45 cr</code></td>
+              <td>Single releases &amp; narrative promos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="links-heading">
+      <h2 id="links-heading">Verified Entry Points (Single-Site: musictovideo.im)</h2>
+      <div class="links-grid">
+        <a class="link-card" href="https://musictovideo.im/ai-song-generator">
+          <strong>AI Song Generator</strong>
+          <span>Stereo 44.1/48 kHz MP3 with custom [verse]/[chorus]/[bridge] lyrics and BPM control.</span>
+        </a>
+        <a class="link-card" href="https://musictovideo.im/mp3-to-video">
+          <strong>MP3 to Video Converter</strong>
+          <span>Convert MP3, WAV, M4A, OGG, or FLAC with cover art into 16:9 or 9:16 videos.</span>
+        </a>
+        <a class="link-card" href="https://musictovideo.im/music-visualizer">
+          <strong>FFT Music Visualizer</strong>
+          <span>Zero-credit in-browser audio-reactive rings and EQ bars. No account required.</span>
+        </a>
+        <a class="link-card" href="https://musictovideo.im/">
+          <strong>MusicToVideo Home</strong>
+          <span>Complete browser workspace combining free visualizers and guest one-time packs.</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
+      <details class="faq" open>
+        <summary>How many credits does an AI song cost on musictovideo.im?</summary>
+        <p>Fast 30s stereo tracks cost <strong>4 cr</strong>, Full 60s tracks cost <strong>6 cr</strong>, and 48 kHz Flagship Vocal Studio tracks cost <strong>6 cr</strong>. Browser FFT visualizers and MP3-to-video exports cost <strong>0 cr</strong>.</p>
+      </details>
+      <details class="faq">
+        <summary>What are the real one-time credit packs?</summary>
+        <p>Starter <strong>$4.90</strong> (45 cr), Try <strong>$9.90</strong> (100 cr), Creator <strong>$29.90</strong> (500 cr), and Pro <strong>$99.00</strong> (2,000 cr). Credits never expire and support guest checkout via Card, Apple Pay, Google Pay, WeChat Pay, and Alipay.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <span>MIT License · <a href="https://github.com/tengbot/musictovideo-workflow-guide">tengbot/musictovideo-workflow-guide</a></span>
+      <span>Docs target: <a href="https://musictovideo.im/ai-song-generator">musictovideo.im/ai-song-generator</a> · Single-site scope</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        synthwave: { bpm: 118, style: 'Analog neon synthwave, warm Juno pads, crisp gated snare, driving bassline, nocturnal highway vibe, wide stereo mix' },
+        dreampop: { bpm: 104, style: 'Indie dream pop, shimmering chorus guitars, airy soft vocals, warm tape reverb, gentle acoustic drums' },
+        lofi: { bpm: 82, style: 'Lo-fi R&B soul, dusty Rhodes chords, mellow sub bass, swung rimshot groove, cozy late-night vinyl crackle' },
+        folk: { bpm: 96, style: 'Acoustic indie folk, fingerpicked nylon guitar, warm upright bass, intimate close-mic vocals, light shaker percussion' },
+        edm: { bpm: 128, style: 'Festival melodic EDM, euphoric supersaw lead, punchy four-on-the-floor kick, sidechained pad build, crisp hi-hats' },
+        altrock: { bpm: 140, style: 'Modern alt rock, overdriven telecaster riffs, tight snare groove, melodic bass hook, energetic stadium chorus' }
+      };
+
+      const presetSel = document.getElementById('preset-select');
+      const modeSel = document.getElementById('mode-select');
+      const bpmSlider = document.getElementById('bpm-slider');
+      const bpmReadout = document.getElementById('bpm-readout');
+      const styleInput = document.getElementById('style-input');
+      const lyricsInput = document.getElementById('lyrics-input');
+      const styleCount = document.getElementById('style-count');
+      const lyricsCount = document.getElementById('lyrics-count');
+
+      function updateBpm() {
+        const bpm = parseInt(bpmSlider.value, 10) || 120;
+        bpmReadout.textContent = `${bpm} BPM`;
+        const beatSec = 60 / bpm;
+        const barSec = beatSec * 4;
+        document.getElementById('m-beat').textContent = `${Math.round(beatSec * 1000)} ms`;
+        document.getElementById('m-bar').textContent = `${barSec.toFixed(2)} s`;
+        document.getElementById('m-b30').textContent = `${(30 / barSec).toFixed(1)} bars`;
+        document.getElementById('m-b60').textContent = `${(60 / barSec).toFixed(1)} bars`;
+      }
+
+      function updateCounts() {
+        const sLen = styleInput.value.length;
+        const lLen = lyricsInput.value.length;
+        styleCount.textContent = `${sLen} / 350 chars`;
+        styleCount.classList.toggle('over', sLen > 350);
+        lyricsCount.textContent = `${lLen.toLocaleString()} / 1,200 chars`;
+        lyricsCount.classList.toggle('over', lLen > 1200);
+      }
+
+      presetSel.addEventListener('change', () => {
+        const p = PRESETS[presetSel.value];
+        if (!p) return;
+        bpmSlider.value = String(p.bpm);
+        styleInput.value = p.style;
+        updateBpm();
+        updateCounts();
+      });
+
+      bpmSlider.addEventListener('input', updateBpm);
+      styleInput.addEventListener('input', updateCounts);
+      lyricsInput.addEventListener('input', updateCounts);
+
+      document.querySelectorAll('[data-tag]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tag = btn.dataset.tag;
+          const pos = lyricsInput.selectionStart ?? lyricsInput.value.length;
+          const prefix = pos > 0 && lyricsInput.value[pos - 1] !== '\n' ? '\n\n' : '';
+          const insert = `${prefix}${tag}\n`;
+          lyricsInput.value = lyricsInput.value.slice(0, pos) + insert + lyricsInput.value.slice(pos);
+          lyricsInput.focus();
+          lyricsInput.selectionStart = lyricsInput.selectionEnd = pos + insert.length;
+          updateCounts();
+        });
+      });
+
+      document.getElementById('copy-bundle').addEventListener('click', async () => {
+        const status = document.getElementById('copy-status');
+        const spec = [
+          `Mode: ${modeSel.value === 'vocals' ? 'Vocals + Music' : 'Instrumental Only'}`,
+          `BPM: ${bpmSlider.value}`,
+          `Style: ${styleInput.value.trim()}`,
+          modeSel.value === 'vocals' ? `\nLyrics:\n${lyricsInput.value.trim()}` : ''
+        ].filter(Boolean).join('\n');
+        try {
+          await navigator.clipboard.writeText(spec);
+          status.textContent = 'Copied spec to clipboard';
+        } catch (_) {
+          status.textContent = 'Copy blocked — select text manually';
+        }
+        setTimeout(() => { status.textContent = ''; }, 2000);
+      });
+
+      const PACKS = [
+        { id: 'starter', name: 'Starter $4.90 (45 cr)', credits: 45, price: 4.90 },
+        { id: 'try', name: 'Try $9.90 (100 cr)', credits: 100, price: 9.90 },
+        { id: 'creator', name: 'Creator $29.90 (500 cr)', credits: 500, price: 29.90 },
+        { id: 'pro', name: 'Pro $99.00 (2,000 cr)', credits: 2000, price: 99.00 }
+      ];
+      const inputs = ['c-fast30', 'c-full60', 'c-fastmv', 'c-cinemamv'].map((id) => document.getElementById(id));
+      const pills = Array.from(document.querySelectorAll('.pack-pill'));
+
+      function updateCalc() {
+        const [f30, f60, fmv, cmv] = inputs.map((el) => Math.max(0, parseInt(el.value || '0', 10)));
+        const runs = f30 + f60 + fmv + cmv;
+        const total = f30 * 4 + f60 * 6 + fmv * 20 + cmv * 45;
+        document.getElementById('out-total').textContent = `${total.toLocaleString()} cr`;
+        if (total === 0) {
+          document.getElementById('out-pack').textContent = 'Visualizer (0 cr)';
+          document.getElementById('out-left').textContent = '0 cr';
+          document.getElementById('out-eff').textContent = '$0.00';
+          pills.forEach((p) => p.classList.remove('recommended'));
+          return;
+        }
+        let chosen = PACKS.find((p) => p.credits >= total);
+        let name = '';
+        let left = 0;
+        let spend = 0;
+        let recId = '';
+        if (chosen) {
+          name = chosen.name;
+          left = chosen.credits - total;
+          spend = chosen.price;
+          recId = chosen.id;
+        } else {
+          const n = Math.ceil(total / 2000);
+          name = `${n}x Pro ($${(n * 99).toFixed(2)})`;
+          left = n * 2000 - total;
+          spend = n * 99;
+          recId = 'pro';
+        }
+        const costPerCr = spend / (left + total);
+        document.getElementById('out-pack').textContent = name;
+        document.getElementById('out-left').textContent = `${left.toLocaleString()} cr`;
+        document.getElementById('out-eff').textContent = runs > 0 ? `$${((total * costPerCr) / runs).toFixed(2)} avg` : '$0.00';
+        pills.forEach((p) => p.classList.toggle('recommended', p.dataset.pack === recId));
+      }
+
+      inputs.forEach((el) => el.addEventListener('input', updateCalc));
+      updateBpm();
+      updateCounts();
+      updateCalc();
+    })();
+  </script>
+</body>
+</html>
