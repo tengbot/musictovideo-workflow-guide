@@ -23,6 +23,10 @@ CORE_PAGES = [
         "https://musictovideo.im/"
     ],
     [
+        "AI Song Generator",
+        "https://musictovideo.im/ai-song-generator"
+    ],
+    [
         "MP3 to Video Converter",
         "https://musictovideo.im/mp3-to-video"
     ],
